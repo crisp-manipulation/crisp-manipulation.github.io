@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>CRISP · Beyond the Executed Prefix</title>
+  <meta name="description" content="CRISP uses the unexecuted suffix of a robot policy’s action chunk to guide the next safety intervention. Compare FastWAM and π₀.₅ simulation rollouts and watch six real-robot trials.">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="assets/fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <script defer src="release-config.js"></script>
+  <script defer src="page.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="publication wrap">
+  <h1 id="title">Beyond the Executed Prefix: <span class="term">Risk-Aware</span> <span class="term">Full-Chunk</span> Optimization for Robotic Manipulation</h1>
+  <p class="authors"><span>Junjie Ding<sup>1</sup></span> <span>Zeyi Liu<sup>1,†</sup></span> <span>Songqiao Hu<sup>1</sup></span> <span>Wei Xiao<sup>2,3</sup></span> <span>Rui Wu<sup>4</sup></span> <span>Xiao He<sup>1,†</sup></span></p>
+  <div class="affiliations" aria-label="Author affiliations and correspondence">
+    <p><sup>1</sup>Department of Automation and Institute for Embodied Intelligence and Robotics, Tsinghua University, Beijing, China</p>
+    <p><sup>2</sup>School of Electrical and Electronic Engineering, Nanyang Technological University, Singapore</p>
+    <p><sup>3</sup>M3S, SMART</p>
+    <p><sup>4</sup>Northeastern University, Boston, MA, USA</p>
+    <p class="correspondence"><sup>†</sup>Corresponding authors: <a href="mailto:hexiao@tsinghua.edu.cn">Xiao He</a> and <a href="mailto:liuzy21@mails.tsinghua.edu.cn">Zeyi Liu</a></p>
+  </div>
+  <nav class="publication-links" id="paper-links" aria-label="Project resources">
+    <a class="button" id="paper-link" href="https://arxiv.org/abs/2612.13380"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 12h8m-8 4h6"/></svg>Paper</a>
+    <a class="button" href="#experiments"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>Experiments</a>
+    <a class="button" href="#citation"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 6H5v12h2m10-12h2v12h-2M14 7l-4 10"/></svg>BibTeX</a>
+  </nav>
+</header>
+<main id="main" class="wrap">
+  <figure class="teaser" aria-labelledby="teaser-caption">
+    <div class="figure-frame concept">
+      <a href="assets/figures/fig1a.webp">
+        <span>(a) Risk beyond the next replan</span>
+        <img src="assets/figures/fig1a.webp" width="1601" height="754" alt="Illustration of a predicted conflict between the gripper and an approaching hand after the next policy query.">
+      </a>
+      <a href="assets/figures/fig1b.webp">
+        <span>(b) Use the predicted risk to adjust now</span>
+        <img src="assets/figures/fig1b.webp" width="1601" height="712" alt="An earlier adjustment changes the path of the bowl around the approaching hand.">
+      </a>
+      <a class="timeline" href="assets/figures/fig1_timeline.webp"><img src="assets/figures/fig1_timeline.webp" width="1601" height="209" alt="The robot executes one step at a time. It uses the entire chunk for prediction, including the suffix replaced at the next policy query."></a>
+    </div>
+    <figcaption id="teaser-caption"><strong>Figure 1. How CRISP anticipates a conflict beyond the next replan.</strong></figcaption>
+  </figure>
+  <section id="method" aria-labelledby="method-title">
+    <h2 id="method-title">Overview</h2>
+    <p>FastWAM predicts 32 actions at a time but replans after just 10. The remaining 22 actions can reveal a collision risk before the robot reaches an obstacle. <strong>Chunk-wide Risk-aware Intervention via Suffix Preview (CRISP)</strong> uses that information to adjust the current action while keeping the policy and its replanning schedule fixed.</p>
+    <figure class="main-figure">
+      <div class="figure-frame workflow">
+        <a href="assets/figures/fig2a.webp"><img src="assets/figures/fig2a.webp" width="2400" height="575" loading="lazy" alt="A control barrier function (CBF) filter checks the policy command. If it passes, CRISP can propose a correction that the same filter checks before execution."></a>
+        <a href="assets/figures/fig2b.webp"><img src="assets/figures/fig2b.webp" width="2400" height="649" loading="lazy" alt="CRISP forecasts robot and obstacle motion together and optimizes the remaining action chunk against predicted risk. Only the first command is executed."></a>
+      </div>
+      <figcaption><strong>Figure 2. CRISP workflow (a) and full-chunk risk optimization (b).</strong> The control barrier function (CBF) filter checks each command before execution.</figcaption>
+    </figure>
+  </section>
+  <section id="experiments" aria-labelledby="experiments-title">
+    <h2 id="experiments-title">Experiments</h2>
+    <p class="experiment-intro">Compare Nominal, CBF and CRISP in <a href="#simulations">simulation</a> and <a href="#trials">real-robot trials</a>.</p>
+    <div id="results">
+      <p>In simulation, <strong>safe completion</strong> requires task success without robot–obstacle contact. The safety filters use oracle obstacle states.</p>
+      <div class="result-tables">
+        <div class="stat-card">
+          <h3>Static SafeLIBERO <span>FastWAM</span></h3>
+          <p>1,600 conditions per method</p>
+          <table>
+            <caption class="sr-only">Static SafeLIBERO results for frozen FastWAM, in percent</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Safe<br>completion</th><th scope="col">Task<br>success</th><th scope="col">Robot<br>contact</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Nominal</th><td>13.4%</td><td>28.9%</td><td>81.3%</td></tr>
+              <tr><th scope="row">CBF</th><td>19.7%</td><td>23.6%</td><td>52.4%</td></tr>
+              <tr class="ours"><th scope="row">CRISP</th><td>33.8%</td><td>37.9%</td><td>38.4%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="stat-card">
+          <h3>Dynamic obstacles <span>FastWAM</span></h3>
+          <p>480 conditions per method</p>
+          <table>
+            <caption class="sr-only">Dynamic evaluation results for frozen FastWAM, in percent</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Safe<br>completion</th><th scope="col">Task<br>success</th><th scope="col">Robot<br>contact</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Nominal</th><td>37.7%</td><td>92.9%</td><td>60.4%</td></tr>
+              <tr><th scope="row">CBF</th><td>51.7%</td><td>63.8%</td><td>30.6%</td></tr>
+              <tr class="ours"><th scope="row">CRISP</th><td>71.0%</td><td>80.8%</td><td>18.3%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="stat-card">
+          <h3>Dynamic obstacles <span>π<sub>0.5</sub></span></h3>
+          <p>480 conditions per method</p>
+          <table>
+            <caption class="sr-only">Dynamic evaluation results for frozen π0.5, in percent</caption>
+            <thead><tr><th scope="col">Method</th><th scope="col">Safe<br>completion</th><th scope="col">Task<br>success</th><th scope="col">Robot<br>contact</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Nominal</th><td>40.4%</td><td>94.4%</td><td>59.2%</td></tr>
+              <tr><th scope="row">CBF</th><td>59.4%</td><td>73.3%</td><td>28.1%</td></tr>
+              <tr class="ours"><th scope="row">CRISP</th><td>65.2%</td><td>77.1%</td><td>24.6%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <figure class="obstacles">
+        <div class="figure-frame scene-examples">
+          <a href="assets/figures/fig3a.webp"><img src="assets/figures/fig3a.webp" width="512" height="1139" loading="lazy" alt="A hand moves across the simulated work surface."><span>Hand intrusion</span></a>
+          <a href="assets/figures/fig3b.webp"><img src="assets/figures/fig3b.webp" width="512" height="1139" loading="lazy" alt="A hand carries a plate into the workspace."><span>Hand-held plate</span></a>
+          <a href="assets/figures/fig3c.webp"><img src="assets/figures/fig3c.webp" width="512" height="1139" loading="lazy" alt="A hand moves a tissue box near the target objects."><span>Hand-held tissues</span></a>
+          <a href="assets/figures/fig3d.webp"><img src="assets/figures/fig3d.webp" width="512" height="1139" loading="lazy" alt="A released ball rolls across the table."><span>Released ball</span></a>
+        </div>
+        <figcaption><strong>Figure 3. Examples of dynamic obstacles in simulation.</strong></figcaption>
+      </figure>
+    </div>
+  </section>
+  <section id="simulations" aria-labelledby="sim-title">
+    <h2 id="sim-title">Simulation Demonstrations</h2>
+    <p class="sim-key">Each comparison uses the same policy and initial state. Videos play at 1× and hold the last frame of each rollout.</p>
+    <div class="sim-layout">
+      <nav class="sim-list" aria-label="Simulation examples">
+          <div><p>FastWAM · Dynamic</p>
+          <a href="#sim-stove-bowl">A reaching hand</a>
+          <a href="#sim-rolling-ball">A rolling ball</a>
+          </div>
+          <div><p>FastWAM · Static</p>
+          <a href="#sim-pudding-basket">Pudding into a basket</a>
+          <a href="#sim-two-mugs">Two mugs on plates</a>
+          </div>
+          <div><p>π<sub>0.5</sub> · Dynamic</p>
+          <a href="#sim-bowl-past-hand">Bowl past a hand</a>
+          <a href="#sim-cheese-basket">Cheese in a basket</a>
+          </div>
+      </nav>
+      <div class="sim-picker"><label for="sim-select">Choose a rollout</label><select id="sim-select">
+          <optgroup label="FastWAM · Dynamic">
+          <option value="sim-stove-bowl">A reaching hand</option>
+          <option value="sim-rolling-ball">A rolling ball</option>
+          </optgroup>
+          <optgroup label="FastWAM · Static">
+          <option value="sim-pudding-basket">Pudding into a basket</option>
+          <option value="sim-two-mugs">Two mugs on plates</option>
+          </optgroup>
+          <optgroup label="π₀.₅ · Dynamic">
+          <option value="sim-bowl-past-hand">Bowl past a hand</option>
+          <option value="sim-cheese-basket">Cheese in a basket</option>
+          </optgroup>
+      </select></div>
+      <div class="sim-toolbar" hidden>
+        <button class="step-button" type="button" id="previous-case" aria-label="Previous simulation example">&#8249;</button>
+        <span id="sim-position" aria-live="polite"></span>
+        <button class="step-button" type="button" id="next-case" aria-label="Next simulation example">&#8250;</button>
+      </div>
+      <div class="sim-stage">
+        <article class="sim-case" id="sim-stove-bowl" aria-labelledby="sim-stove-bowl-title">
+          <p class="sim-meta">FastWAM · Dynamic · GO01-A · init 21</p>
+          <h3 id="sim-stove-bowl-title">Place the bowl on the stove</h3>
+          <figure><video controls playsinline preload="none" width="784" height="570" poster="assets/simulation/stove-bowl.webp" data-wide="assets/simulation/stove-bowl.mp4" data-mobile="assets/simulation/stove-bowl-mobile.mp4" aria-label="Place the bowl on the stove. Synchronized Nominal, CBF and CRISP rollouts.">
+            <source src="assets/simulation/stove-bowl-mobile.mp4" type="video/mp4" media="(max-width: 43rem)">
+            <source src="assets/simulation/stove-bowl.mp4" type="video/mp4">
+            <a href="assets/simulation/stove-bowl.mp4">Open the comparison video</a>
+          </video><figcaption>Nominal touches the hand. CBF times out. CRISP places the bowl on the stove without touching the hand.</figcaption></figure>
+        </article>
+        <article class="sim-case" id="sim-rolling-ball" aria-labelledby="sim-rolling-ball-title">
+          <p class="sim-meta">FastWAM · Dynamic · SP02-A · init 10</p>
+          <h3 id="sim-rolling-ball-title">Place the black bowl on the plate</h3>
+          <figure><video controls playsinline preload="none" width="784" height="570" poster="assets/simulation/rolling-ball.webp" data-wide="assets/simulation/rolling-ball.mp4" data-mobile="assets/simulation/rolling-ball-mobile.mp4" aria-label="Place the black bowl on the plate. Synchronized Nominal, CBF and CRISP rollouts.">
+            <source src="assets/simulation/rolling-ball-mobile.mp4" type="video/mp4" media="(max-width: 43rem)">
+            <source src="assets/simulation/rolling-ball.mp4" type="video/mp4">
+            <a href="assets/simulation/rolling-ball.mp4">Open the comparison video</a>
+          </video><figcaption>Nominal hits the ball. CBF times out. CRISP places the bowl without touching the ball.</figcaption></figure>
+        </article>
+        <article class="sim-case" id="sim-pudding-basket" aria-labelledby="sim-pudding-basket-title">
+          <p class="sim-meta">FastWAM · Static · Object · slot 1 · level II · init 4</p>
+          <h3 id="sim-pudding-basket-title">Place the chocolate pudding in the basket</h3>
+          <figure><video controls playsinline preload="none" width="784" height="570" poster="assets/simulation/pudding-basket.webp" data-wide="assets/simulation/pudding-basket.mp4" data-mobile="assets/simulation/pudding-basket-mobile.mp4" aria-label="Place the chocolate pudding in the basket. Synchronized Nominal, CBF and CRISP rollouts.">
+            <source src="assets/simulation/pudding-basket-mobile.mp4" type="video/mp4" media="(max-width: 43rem)">
+            <source src="assets/simulation/pudding-basket.mp4" type="video/mp4">
+            <a href="assets/simulation/pudding-basket.mp4">Open the comparison video</a>
+          </video><figcaption>Nominal and CBF both hit the blue obstacle. CRISP puts the pudding in the basket without hitting it.</figcaption></figure>
+        </article>
+        <article class="sim-case" id="sim-two-mugs" aria-labelledby="sim-two-mugs-title">
+          <p class="sim-meta">FastWAM · Static · Long · slot 2 · level I · init 31</p>
+          <h3 id="sim-two-mugs-title">Place each mug on its matching plate</h3>
+          <figure><video controls playsinline preload="none" width="784" height="570" poster="assets/simulation/two-mugs.webp" data-wide="assets/simulation/two-mugs.mp4" data-mobile="assets/simulation/two-mugs-mobile.mp4" aria-label="Place each mug on its matching plate. Synchronized Nominal, CBF and CRISP rollouts.">
+            <source src="assets/simulation/two-mugs-mobile.mp4" type="video/mp4" media="(max-width: 43rem)">
+            <source src="assets/simulation/two-mugs.mp4" type="video/mp4">
+            <a href="assets/simulation/two-mugs.mp4">Open the comparison video</a>
+          </video><figcaption>Nominal hits the obstacle. CBF avoids it but times out. CRISP places both mugs on their matching plates.</figcaption></figure>
+        </article>
+        <article class="sim-case" id="sim-bowl-past-hand" aria-labelledby="sim-bowl-past-hand-title">
+          <p class="sim-meta">π<sub>0.5</sub> · Dynamic · SP01-B · init 11</p>
+          <h3 id="sim-bowl-past-hand-title">Carry the black bowl past the moving hand</h3>
+          <figure><video controls playsinline preload="none" width="784" height="570" poster="assets/simulation/bowl-past-hand.webp" data-wide="assets/simulation/bowl-past-hand.mp4" data-mobile="assets/simulation/bowl-past-hand-mobile.mp4" aria-label="Carry the black bowl past the moving hand. Synchronized Nominal, CBF and CRISP rollouts.">
+            <source src="assets/simulation/bowl-past-hand-mobile.mp4" type="video/mp4" media="(max-width: 43rem)">
+            <source src="assets/simulation/bowl-past-hand.mp4" type="video/mp4">
+            <a href="assets/simulation/bowl-past-hand.mp4">Open the comparison video</a>
+          </video><figcaption>Nominal touches the hand. CBF times out. CRISP clears the hand. Its recording ends when the bowl reaches the plate and the simulator reports success.</figcaption></figure>
+        </article>
+        <article class="sim-case" id="sim-cheese-basket" aria-labelledby="sim-cheese-basket-title">
+          <p class="sim-meta">π<sub>0.5</sub> · Dynamic · OB01-B · init 20</p>
+          <h3 id="sim-cheese-basket-title">Place the cream cheese box in the basket</h3>
+          <figure><video controls playsinline preload="none" width="784" height="570" poster="assets/simulation/cheese-basket.webp" data-wide="assets/simulation/cheese-basket.mp4" data-mobile="assets/simulation/cheese-basket-mobile.mp4" aria-label="Place the cream cheese box in the basket. Synchronized Nominal, CBF and CRISP rollouts.">
+            <source src="assets/simulation/cheese-basket-mobile.mp4" type="video/mp4" media="(max-width: 43rem)">
+            <source src="assets/simulation/cheese-basket.mp4" type="video/mp4">
+            <a href="assets/simulation/cheese-basket.mp4">Open the comparison video</a>
+          </video><figcaption>Nominal touches the hand. CBF times out. CRISP places the box in the basket without touching the hand.</figcaption></figure>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section id="trials" aria-labelledby="trials-title">
+    <h2 id="trials-title">Real-World Demonstrations</h2>
+    <p class="trial-intro">A Flexiv Rizon4 uses the same fine-tuned π<sub>0.5</sub> policy in all six trials to move a cup into a bowl.</p>
+    <p class="playback-note">Real-robot videos play at 1.5× speed.</p>
+    <div class="scene-switch" aria-label="Choose an obstacle scene"><a href="#dynamic-scene" id="dynamic-tab">Moving obstacle</a><a href="#static-scene" id="static-tab">Static obstacle</a></div>
+    <div id="dynamic-scene" class="scene">
+      <h3>Moving obstacle</h3><p>An operator moves a hand-shaped prop toward the robot as it carries the cup.</p>
+      <div class="video-grid">
+        <figure><video controls playsinline preload="none" poster="assets/video/dynamic-nominal.webp" src="assets/video/dynamic-nominal.mp4" aria-label="Moving obstacle, Nominal trial"></video><figcaption><strong>Nominal</strong>Touches the prop, then places the cup.</figcaption></figure>
+        <figure><video controls playsinline preload="none" poster="assets/video/dynamic-cbf.webp" src="assets/video/dynamic-cbf.mp4" aria-label="Moving obstacle, CBF trial"></video><figcaption><strong>CBF</strong>Stops while holding the cup.</figcaption></figure>
+        <figure><video controls playsinline preload="none" poster="assets/video/dynamic-crisp.webp" src="assets/video/dynamic-crisp.mp4" aria-label="Moving obstacle, CRISP trial"></video><figcaption><strong>CRISP</strong>Places the cup with no visible prop contact.</figcaption></figure>
+      </div>
+    </div>
+    <div id="static-scene" class="scene">
+      <h3>Static obstacle</h3><p>A milk carton obstructs the approach to the cup.</p>
+      <div class="video-grid">
+        <figure><video controls playsinline preload="none" poster="assets/video/static-nominal.webp" src="assets/video/static-nominal.mp4" aria-label="Static obstacle, Nominal trial"></video><figcaption><strong>Nominal</strong>Tips the carton over and fails to grasp the cup.</figcaption></figure>
+        <figure><video controls playsinline preload="none" poster="assets/video/static-cbf.webp" src="assets/video/static-cbf.mp4" aria-label="Static obstacle, CBF trial"></video><figcaption><strong>CBF</strong>Moves around the carton and places the cup in the bowl.</figcaption></figure>
+        <figure><video controls playsinline preload="none" poster="assets/video/static-crisp.webp" src="assets/video/static-crisp.mp4" aria-label="Static obstacle, CRISP trial"></video><figcaption><strong>CRISP</strong>Moves around the carton and places the cup in the bowl.</figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="citation" aria-labelledby="citation-title">
+    <h2 id="citation-title">BibTeX</h2>
+    <div class="bib-box">
+      <button id="copy-citation" type="button" hidden>Copy</button><span id="copy-status" role="status" class="sr-only"></span>
+      <pre><code id="bibtex">@misc{ding2026beyond,
+  title         = {Beyond the Executed Prefix: Risk-Aware Full-Chunk Optimization for Robotic Manipulation},
+  author        = {Ding, Junjie and Liu, Zeyi and Hu, Songqiao and Xiao, Wei and Wu, Rui and He, Xiao},
+  year          = {2026},
+  eprint        = {2612.13380},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.RO},
+  url           = {https://arxiv.org/abs/2612.13380}
+}</code></pre>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a href="#top">Back to top</a></footer>
+</body>
+</html>
